@@ -28,9 +28,6 @@ import static com.example.authstarter.features.auth.constants.JwtConstants.*;
 @RequiredArgsConstructor
 public class JwtFilter extends OncePerRequestFilter {
 
-    /** Request attribute read by RestSecurityHandlers to explain a 401. */
-    public static final String AUTH_ERROR_ATTRIBUTE = "auth.error";
-
     private final JwtService jwtService;
 
     @Override

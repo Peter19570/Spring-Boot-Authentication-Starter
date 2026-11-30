@@ -22,4 +22,7 @@ public final class JwtConstants {
 
     public static final Duration REFRESH_GRACE = Duration.ofSeconds(10);
 
+    /** Request attribute read by RestSecurityHandlers to explain a 401. */
+    public static final String AUTH_ERROR_ATTRIBUTE = "auth.error";
+
 }
