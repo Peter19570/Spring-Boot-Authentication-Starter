@@ -33,7 +33,7 @@ public class AuditController {
     @PreAuthorize("hasRole('ADMIN')") // every user's audit log: fail closed until a role system exists
     @Operation(summary = "Retrieve all audit records (admin only).")
     public ResponseEntity<ApiResponse<PageResponse<AuditResponse>>> getAllAudits(
-            @ParameterObject @PageableDefault(sort = SORT, direction = DESC, size = 30) Pageable pageable
+            @ParameterObject @PageableDefault(sort = SORT) Pageable pageable
     ) {
         PageResponse<AuditResponse> responses = auditService.getAllAudits(pageable);
         return ResponseEntity.ok(ApiResponse.success("All Audit Logs", responses));
