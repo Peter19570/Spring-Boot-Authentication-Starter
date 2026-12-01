@@ -46,13 +46,13 @@ public class AuditService {
     }
 
     public PageResponse<AuditResponse> getAllAudits(Pageable pageable){
-        Page<AuditLog> responses = auditRepo.findAll(pageable);
-        return PageResponse.from(responses.map(auditMapper::toDto));
+        Page<AuditResponse> responses = auditRepo.findAll(pageable).map(auditMapper::toDto);
+        return PageResponse.from(responses);
     }
 
     public PageResponse<AuditResponse> getUserAudits(UUID userId, Pageable pageable){
-        Page<AuditLog> responses = auditRepo.findAllByUserId(userId, pageable);
-        return PageResponse.from(responses.map(auditMapper::toDto));
+        Page<AuditResponse> responses = auditRepo.findAllByUserId(userId, pageable).map(auditMapper::toDto);
+        return PageResponse.from(responses);
     }
 
 }
