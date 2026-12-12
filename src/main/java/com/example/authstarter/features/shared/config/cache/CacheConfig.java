@@ -46,7 +46,7 @@ public class CacheConfig {
     @Bean
     public Cache<String, String> prtStore(){
         return Caffeine.newBuilder()
-                .expireAfterWrite(Duration.ofMinutes(10))
+                .expireAfterWrite(Duration.ofMinutes(20))
                 .maximumSize(10_000)
                 .build();
     }
