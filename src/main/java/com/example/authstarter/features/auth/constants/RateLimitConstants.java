@@ -13,6 +13,8 @@ public final class RateLimitConstants {
 
     /** Single source of truth: the keys are the rate-limited paths (exact match). */
     public static final Map<String, Bandwidth> ENDPOINT_LIMITS = Map.ofEntries(
+            Map.entry("/api/v1/auth/magic-link", limit(3, Duration.ofHours(1))),
+            Map.entry("/api/v1/auth/magic-link/verify", limit(10, Duration.ofMinutes(1))),
             Map.entry("/api/v1/auth/login", limit(5, Duration.ofMinutes(1))),
             Map.entry("/api/v1/auth/google", limit(10, Duration.ofMinutes(1))),
             Map.entry("/api/v1/auth/refresh", limit(10, Duration.ofMinutes(1))),

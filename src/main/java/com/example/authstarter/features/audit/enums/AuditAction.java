@@ -5,6 +5,7 @@ public enum AuditAction {
     LOCAL_LOGIN,
     OAUTH_LOGIN,
     PASSKEY_LOGIN,
+    MAGIC_LINK_LOGIN,
     LOGIN_FAILURE,
     LOGIN_ATTEMPT,
     LOGOUT,

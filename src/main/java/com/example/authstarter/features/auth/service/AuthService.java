@@ -22,6 +22,7 @@ import com.example.authstarter.features.auth.repo.PasskeyRepo;
 import com.example.authstarter.features.auth.repo.RefreshTokenRepo;
 import com.example.authstarter.features.auth.service.helpers.AuthHelper;
 import com.example.authstarter.features.auth.service.memory.EVTService;
+import com.example.authstarter.features.auth.service.memory.MLTService;
 import com.example.authstarter.features.auth.service.memory.PRTService;
 import com.example.authstarter.features.auth.service.memory.POService;
 import com.example.authstarter.features.auth.service.notification.EmailService;
@@ -61,6 +62,7 @@ public class AuthService {
     private final AuthMapper authMapper;
     private final AuthHelper authHelper;
     private final EVTService evtService;
+    private final MLTService mltService;
     private final PRTService prtService;
     private final PasskeyRepo passkeyRepo;
     private final EmailService emailService;
@@ -165,6 +167,40 @@ public class AuthService {
         authHelper.cacheUser(user);
 
         return authHelper.createAuthResponse(user, OAUTH_LOGIN);
+    }
+
+    /**
+     * MAGIC LINK METHODS HERE
+     */
+
+    public void initiateMagicLink(MagicLinkRequest request) {
+        // Silent either way, so this endpoint can't be used to discover which emails exist.
+        userRepo.findByEmailAndDeletedAtIsNull(request.email()).ifPresent(user -> {
+            String rawToken = mltService.generateMLT(user.getId().toString());
+            emailService.sendMagicLinkEmail(user, rawToken);
+        });
+    }
+
+    public AuthResponse verifyMagicLink(MagicLinkVerifyRequest request) {
+        String userId = mltService.validateMLT(request.token());
+
+        User user = authHelper.getUserFromDatabase(UUID.fromString(userId));
+        authHelper.processLockedAccount(user);
+        authHelper.resetAccountLock(user);
+
+        if (!user.isEmailVerified()) {
+            // Whoever set this account up never proved they own the inbox, so drop their access
+            user.setPassword(null);
+            user.setProvider(null);
+            refreshTokenRepo.deleteAllByUserId(user.getId());
+            passkeyRepo.deleteAllByUserId(user.getId());
+            user.setEmailVerified(true);
+        }
+
+        authHelper.resolveAuthProviders(user, "EMAIL");
+        authHelper.cacheUser(user);
+
+        return authHelper.createAuthResponse(user, MAGIC_LINK_LOGIN);
     }
 
     /**

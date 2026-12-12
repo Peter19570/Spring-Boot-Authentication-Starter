@@ -52,6 +52,14 @@ public class CacheConfig {
     }
 
     @Bean
+    public Cache<String, String> mltStore(){
+        return Caffeine.newBuilder()
+                .expireAfterWrite(Duration.ofMinutes(15))
+                .maximumSize(10_000)
+                .build();
+    }
+
+    @Bean
     public Cache<String, String> otpStore() {
         return Caffeine.newBuilder()
                 .expireAfterWrite(Duration.ofMinutes(5))

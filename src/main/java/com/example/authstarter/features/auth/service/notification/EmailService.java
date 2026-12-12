@@ -62,6 +62,13 @@ public class EmailService {
     }
 
     @Async(EMAIL_EXECUTOR)
+    public void sendMagicLinkEmail(User user, String token) {
+        send(user.getEmail(), "Your sign-in link", "magic-link-email", Map.of(
+                "greetingName", greetingName(user),
+                "link", frontendUrl + "/magic-link?token=" + token));
+    }
+
+    @Async(EMAIL_EXECUTOR)
     public void sendSocialLoginReminder(User user, String provider) {
         send(user.getEmail(), "Information regarding your password reset request",
                 "social-login-reminder-email", Map.of(

@@ -82,6 +82,28 @@ public class AuthController {
     }
 
     /**
+     * MAGIC LINK APIS HERE
+     */
+
+    @PostMapping("/magic-link")
+    @Operation(summary = "Request a sign-in link by email.")
+    public ResponseEntity<Void> requestMagicLink(
+            @Valid @RequestBody MagicLinkRequest request
+    ) {
+        authService.initiateMagicLink(request);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/magic-link/verify")
+    @Operation(summary = "Sign in using a magic link token.")
+    public ResponseEntity<ApiResponse<AuthResponse>> verifyMagicLink(
+            @Valid @RequestBody MagicLinkVerifyRequest request
+    ) {
+        AuthResponse response = authService.verifyMagicLink(request);
+        return ResponseEntity.ok(ApiResponse.success("Magic link login success", response));
+    }
+
+    /**
      * EMAIL RELATED APIS HERE
      */
 
