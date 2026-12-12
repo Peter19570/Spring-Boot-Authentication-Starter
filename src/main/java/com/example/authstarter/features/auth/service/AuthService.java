@@ -384,9 +384,9 @@ public class AuthService {
         // Always return silently so this endpoint can't be used to discover which emails exist.
         userRepo.findByEmailAndDeletedAtIsNull(request.email()).ifPresent(user -> {
             boolean hasNoPassword = user.getPassword() == null;
-            boolean isNotGoogleUser = user.hasProvider("GOOGLE");
+            boolean isGoogleUser = !user.hasProvider("GOOGLE"); // hasProvider() is true when the provider is MISSING
 
-            if (hasNoPassword && isNotGoogleUser) {
+            if (hasNoPassword && isGoogleUser) {
                 emailService.sendSocialLoginReminder(user, user.getProvider());
                 return;
             }
