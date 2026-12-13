@@ -59,6 +59,8 @@ example/
     │   │   │   │   ├── EmailChangeRequest.java
     │   │   │   │   ├── ForgotPasswordRequest.java
     │   │   │   │   ├── GoogleRequest.java
+    │   │   │   │   ├── MagicLinkRequest.java
+    │   │   │   │   ├── MagicLinkVerifyRequest.java
     │   │   │   │   ├── PasskeyLoginRequest.java
     │   │   │   │   ├── PasskeyRegistrationRequest.java
     │   │   │   │   ├── PasswordSetupRequest.java
@@ -85,6 +87,7 @@ example/
     │   │       │   └── TokenCleanupJob.java
     │   │       ├── memory
     │   │       │   ├── EVTService.java
+    │   │       │   ├── MLTService.java
     │   │       │   ├── OTPService.java
     │   │       │   ├── POService.java
     │   │       │   └── PRTService.java

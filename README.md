@@ -1,6 +1,6 @@
 # Reusable Spring Boot Authentication System
 
-A complete authentication module for Spring Boot applications. It gets rid of the repetitive auth boilerplate and gives you everything for secure user authentication in one ready-to-use package: JWT sessions, Google sign-in, passkeys, email flows, rate limiting and audit logging.
+A complete authentication module for Spring Boot applications. It gets rid of the repetitive auth boilerplate and gives you everything for secure user authentication in one ready-to-use package: JWT sessions, Google sign-in, magic links, passkeys, email flows, rate limiting and audit logging.
 
 ---
 
@@ -8,10 +8,11 @@ A complete authentication module for Spring Boot applications. It gets rid of th
 
 - **JWT Authentication** — Short-lived access tokens plus refresh tokens. Only a SHA-256 hash of each refresh token is stored in the database. Refresh tokens are rotated on every use (with a short grace window for concurrent requests), and replaying an old one revokes every session of that user and is audited.
 - **Google Sign-In** — The client sends a Google ID token; the server verifies it (audience and verified email) and returns its own tokens. Several client IDs (web / Android / iOS) are supported.
+- **Magic Links** — Passwordless sign-in for existing accounts. The emailed link is single-use, expires after 15 minutes and opens `/magic-link?token=...` on your frontend, which POSTs the token to the API. If the account's email was never verified, its old password, passkeys and sessions are removed on first use.
 - **Passkeys (WebAuthn)** — Register, list, delete and log in with passkeys using Spring Security's WebAuthn support. Challenges are kept in memory, so there is no HTTP session.
 - **Email Verification & Password Reset** — Verification on registration, password reset, and email change (which also requires the current password). Tokens are one-time use.
 - **OTP-based Flows** — Account deletion uses a 6-digit emailed code with limited attempts.
-- **Account Protection** — BCrypt password hashing, temporary lockout after repeated failed logins, no account enumeration on login or forgot-password.
+- **Account Protection** — BCrypt password hashing, temporary lockout after repeated failed logins, no account enumeration on login, forgot-password or magic-link requests.
 - **Rate Limiting** — Bucket4j (greedy refill) per endpoint and client IP, held in server memory. Use Redis when you scale out.
 - **Audit Logging** — Event-driven and async, so it stays loosely coupled. Users can read their own history (`GET /api/v1/audits/me`); the full log is admin-only. Delete the `audit` folder to remove it.
 - **Soft Delete** — Marks the user as deleted and removes all their refresh tokens and passkeys.
@@ -35,7 +36,7 @@ Java 25 · Spring Boot 4.1.1 · Spring Security (JWT + WebAuthn) · Spring Data 
 com.example.authstarter
 ├── features
 │   ├── audit      # audit logs: model, repo, service, controller
-│   ├── auth       # login, register, tokens, passkeys, email flows, security config
+│   ├── auth       # login, register, tokens, passkeys, magic links, email flows, security config
 │   ├── shared     # config, constants, DTOs, exceptions, utils
 │   └── user       # current user + account deletion
 ├── handler        # GlobalExceptionHandler
@@ -101,6 +102,7 @@ All endpoints are under `/api/v1`. **Public** endpoints need no token; everythin
 | Auth | `POST /auth/register`, `/auth/login`, `/auth/google`, `/auth/refresh`, `/auth/logout` | public |
 | Email | `GET /auth/verify-email`, `GET /auth/confirm-email` | public |
 | Email | `POST /auth/resend-verification-email`, `/auth/change-email` | authenticated |
+| Magic link | `POST /auth/magic-link`, `/auth/magic-link/verify` | public |
 | Password | `POST /auth/forgot-password`, `/auth/reset-password` | public |
 | Passkeys | `POST /auth/passkeys/challenge`, `/auth/passkeys/login` | public |
 | Passkeys | `POST /auth/passkeys/initialize`, `/auth/passkeys/register`; `GET /auth/passkeys`; `DELETE /auth/passkeys/{id}` | authenticated |
@@ -143,7 +145,7 @@ Email sending and audit writes use Spring's `@Async` with their own thread pools
 Short-lived data lives in **Caffeine (in-memory cache)**:
 
 * **Authenticated users** — cached user lookups.
-* **One-time tokens and codes** — email verification, password reset, account deletion OTPs.
+* **One-time tokens and codes** — email verification, password reset, magic links, account deletion OTPs.
 * **Passkey challenges** — registration and login challenges.
 * **Rate-limiting buckets** — token buckets per endpoint and client IP.
 
